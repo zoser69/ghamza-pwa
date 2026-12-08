@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#141210">
+  <meta name="description" content="لعبة غمزة الجماعية على موبايل واحد مع توجيه صوتي باللهجة المصرية">
+  <title>غمزة</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="12" cy="12" r="2.8" fill="currentColor"/>
+        </svg>
+        <span class="brand-title">غمزة</span>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btn-install" class="icon-btn install-btn" hidden aria-label="تثبيت التطبيق">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>تثبيت</span>
+        </button>
+        <button type="button" id="btn-mute" class="icon-btn" aria-label="كتم الصوت" aria-pressed="false">
+          <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M11 5 6 9H3v6h3l5 4V5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" aria-hidden="true" hidden>
+            <path d="M11 5 6 9H3v6h3l5 4V5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="m21 9-6 6m0-6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button type="button" id="btn-rules" class="icon-btn" aria-label="طريقة اللعب">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M9.5 9.5a2.5 2.5 0 0 1 4.8.8c0 1.6-2.3 2-2.3 3.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="12" cy="17" r="1" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-stage">
+      <!-- View 1: Setup -->
+      <section id="view-setup" class="view" aria-labelledby="setup-heading">
+        <div class="view-intro">
+          <h1 id="setup-heading">تجهيز الجولة</h1>
+          <p class="subtitle">ضيف من 3 لـ 8 لاعبين، ومرر الموبايل عشان كل واحد يعرف دوره في السر.</p>
+        </div>
+
+        <form id="player-form" class="add-player-form" novalidate>
+          <label for="player-name-input" class="visually-hidden">اسم اللاعب</label>
+          <input
+            type="text"
+            id="player-name-input"
+            class="text-input"
+            placeholder="اكتب اسم اللاعب..."
+            autocomplete="off"
+            maxlength="24"
+          >
+          <button type="submit" class="btn btn-secondary">إضافة</button>
+        </form>
+
+        <p id="setup-error" class="error-text" role="alert" hidden></p>
+
+        <div class="list-header">
+          <span>اللاعبون</span>
+          <span id="player-count" class="counter-nums">0 / 8</span>
+        </div>
+
+        <ul id="setup-player-list" class="player-list" aria-live="polite"></ul>
+
+        <div class="view-actions">
+          <button type="button" id="btn-start-game" class="btn btn-primary btn-block">ابدأ الجولة</button>
+        </div>
+      </section>
+
+      <!-- View 2: Reveal (Pass & Play) -->
+      <section id="view-reveal" class="view" hidden aria-labelledby="reveal-heading">
+        <div class="reveal-meta">
+          <span id="reveal-progress" class="counter-nums">اللاعب 1 من 4</span>
+        </div>
+
+        <div class="reveal-player-block">
+          <span class="reveal-label">مرر الموبايل إلى</span>
+          <h1 id="reveal-heading" class="reveal-player-name">اسم اللاعب</h1>
+        </div>
+
+        <div class="reveal-card-container" id="reveal-card-container">
+          <div class="reveal-secret-layer" id="reveal-secret-layer" aria-live="polite">
+            <div class="role-icon-wrap" id="reveal-role-icon"></div>
+            <div class="role-title" id="reveal-role-title">بريء</div>
+            <p class="role-hint" id="reveal-role-hint"></p>
+          </div>
+
+          <div class="reveal-cover-layer" id="reveal-cover-layer">
+            <div class="swipe-handle" aria-hidden="true"></div>
+            <svg class="swipe-arrow-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 19V5m0 0-6 6m6-6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <p class="cover-prompt">اسحب لفوق أو اضغط مطولاً لكشف دورك</p>
+            <span class="cover-sub">ما تخليش حد تاني يبص على الشاشة</span>
+          </div>
+        </div>
+
+        <div class="reveal-controls">
+          <button type="button" id="btn-hold-reveal" class="btn btn-secondary btn-block">
+            اضغط مطولاً لكشف الدور
+          </button>
+          <button type="button" id="btn-next-reveal" class="btn btn-primary btn-block" disabled>
+            تمام، مرر للي بعده
+          </button>
+        </div>
+      </section>
+
+      <!-- View 3: Countdown -->
+      <section id="view-countdown" class="view" hidden aria-labelledby="countdown-heading">
+        <div class="countdown-stage">
+          <h1 id="countdown-heading">كله يغمض عينه</h1>
+          <p class="subtitle">اضغط ابدأ العد عشان الصوت يشتغل، والكل يغمض لحد ما يسمع افتحوا.</p>
+
+          <div class="countdown-ring" aria-live="assertive">
+            <span id="countdown-number" class="countdown-number counter-nums">3</span>
+          </div>
+
+          <div class="view-actions countdown-actions">
+            <button type="button" id="btn-start-countdown" class="btn btn-primary btn-block">ابدأ العد</button>
+            <div class="secondary-row">
+              <button type="button" id="btn-replay-countdown" class="btn btn-ghost" hidden>إعادة الصوت</button>
+              <button type="button" id="btn-skip-countdown" class="btn btn-ghost">تخطي للدور</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 4: Playing -->
+      <section id="view-playing" class="view" hidden aria-labelledby="playing-heading">
+        <div class="playing-status-bar">
+          <h1 id="playing-heading" class="visually-hidden">الجولة الحية</h1>
+          <div class="stat-pair">
+            <span class="stat-label">الأحياء</span>
+            <strong id="alive-count" class="stat-value counter-nums">0</strong>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-pair">
+            <span class="stat-label">المستبعدون</span>
+            <strong id="eliminated-count" class="stat-value counter-nums">0</strong>
+          </div>
+        </div>
+
+        <div id="undo-bar" class="undo-bar" hidden role="status">
+          <span id="undo-text">تم استبعاد اللاعب بالغمزة</span>
+          <button type="button" id="btn-undo-wink" class="btn btn-ghost btn-compact">تراجع</button>
+        </div>
+
+        <div class="list-header">
+          <span>اللاعبون الأحياء</span>
+          <span class="list-hint">لو اتغمزلك اضغط خرج بالغمزة</span>
+        </div>
+
+        <ul id="alive-player-list" class="player-list"></ul>
+
+        <div id="eliminated-section" class="eliminated-section" hidden>
+          <div class="list-header">
+            <span>المستبعدون</span>
+          </div>
+          <ul id="eliminated-player-list" class="player-list player-list-muted"></ul>
+        </div>
+
+        <div class="view-actions sticky-bottom-cta">
+          <button type="button" id="btn-open-accuse" class="btn btn-primary btn-block">فيه شك! (اتهام)</button>
+        </div>
+      </section>
+
+      <!-- View 5: Accuse -->
+      <section id="view-accuse" class="view" hidden aria-labelledby="accuse-heading">
+        <div class="accuse-top-bar">
+          <button type="button" id="btn-back-playing" class="btn btn-ghost btn-compact">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m9 18 6-6-6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>رجوع للجولة</span>
+          </button>
+          <h1 id="accuse-heading">لحظة الاتهام</h1>
+        </div>
+
+        <div class="accuse-block">
+          <h2 class="section-label">المُتَّهم الأول</h2>
+          <div id="accuser1-chips" class="chip-group" role="radiogroup" aria-label="المتهم الأول"></div>
+        </div>
+
+        <div class="accuse-block">
+          <h2 class="section-label">المُتَّهم الثاني</h2>
+          <div id="accuser2-chips" class="chip-group" role="radiogroup" aria-label="المتهم الثاني"></div>
+        </div>
+
+        <div class="accuse-block">
+          <h2 class="section-label">اتفقوا ولا اختلفوا؟</h2>
+          <div class="segmented-control" role="radiogroup" aria-label="نتيجة الإشارة">
+            <button type="button" id="btn-mode-same" class="seg-btn is-active" aria-pressed="true">
+              اتفقوا على نفس الشخص
+            </button>
+            <button type="button" id="btn-mode-diff" class="seg-btn" aria-pressed="false">
+              شاوروا على اتنين مختلفين
+            </button>
+          </div>
+        </div>
+
+        <div id="suspect-same-block" class="accuse-block">
+          <h2 class="section-label">المشتبه فيه</h2>
+          <div id="suspect-same-chips" class="chip-group" role="radiogroup" aria-label="المشتبه فيه"></div>
+        </div>
+
+        <div id="suspect-diff-block" class="accuse-block" hidden>
+          <div class="diff-subgroup">
+            <h2 class="section-label">اختيار المُتَّهم الأول</h2>
+            <div id="suspect1-chips" class="chip-group" role="radiogroup" aria-label="اختيار المتهم الأول"></div>
+          </div>
+          <div class="diff-subgroup">
+            <h2 class="section-label">اختيار المُتَّهم الثاني</h2>
+            <div id="suspect2-chips" class="chip-group" role="radiogroup" aria-label="اختيار المتهم الثاني"></div>
+          </div>
+        </div>
+
+        <p id="accuse-error" class="error-text" role="alert" hidden></p>
+
+        <div class="view-actions">
+          <button type="button" id="btn-resolve-accuse" class="btn btn-primary btn-block">اكشف النتيجة</button>
+        </div>
+
+        <!-- Accusation Outcome Overlay -->
+        <div id="accuse-outcome-overlay" class="outcome-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="outcome-title">
+          <div class="outcome-panel">
+            <div id="outcome-icon" class="outcome-icon"></div>
+            <h2 id="outcome-title" class="outcome-title"></h2>
+            <p id="outcome-desc" class="outcome-desc"></p>
+            <div id="outcome-revealed-alert" class="revealed-alert" hidden></div>
+            <button type="button" id="btn-outcome-continue" class="btn btn-primary btn-block">كملوا الجولة</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 6: Game Over -->
+      <section id="view-gameover" class="view" hidden aria-labelledby="gameover-heading">
+        <div class="gameover-hero">
+          <div id="gameover-badge" class="gameover-badge"></div>
+          <h1 id="gameover-heading" class="gameover-title">انتهت الجولة</h1>
+          <p class="killer-reveal-line">
+            القاتل كان: <strong id="gameover-killer-name"></strong>
+          </p>
+        </div>
+
+        <div class="list-header">
+          <span>ملخص الجولة</span>
+        </div>
+        <ul id="gameover-summary-list" class="player-list"></ul>
+
+        <div class="view-actions gameover-actions">
+          <button type="button" id="btn-play-again" class="btn btn-primary btn-block">جولة جديدة بنفس الأسماء</button>
+          <button type="button" id="btn-edit-players" class="btn btn-secondary btn-block">تعديل اللاعبين</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Rules Dialog -->
+  <dialog id="rules-dialog" class="rules-dialog" aria-labelledby="rules-title">
+    <div class="dialog-header">
+      <h2 id="rules-title">قواعد لعبة غمزة</h2>
+      <button type="button" id="btn-close-rules" class="icon-btn" aria-label="إغلاق">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <ol class="rules-list">
+      <li>اللعبة بتختار قاتل واحد في السر، والباقي أبرياء.</li>
+      <li>في بداية الجولة، الكل يغمض عينه مع العد الصوتي، وبعدها الكل يفتح.</li>
+      <li>القاتل بيحاول يغمز للعيبة في السر من غير ما حد يلاحظه.</li>
+      <li>اللي يتغمز له يدوس "خرج بالغمزة" ويسكت من غير ما يفضح القاتل.</li>
+      <li>لو اتنين شكوا في حد، يضغطوا "فيه شك! (اتهام)" ويشاوروا في نفس اللحظة.</li>
+      <li>لو شاوروا على القاتل مع بعض، الأبرياء يكسبوا. لو شاوروا على بريء أو اتنين مختلفين، الاتنين يخرجوا برا اللعبة.</li>
+      <li>لو شاوروا على اتنين مختلفين وواحد منهم القاتل، الاتنين يخرجوا والقاتل بينكشف على الشاشة.</li>
+      <li>القاتل بيكسب لو خلّص على كل الأبرياء ومافضلش غير بريء واحد حي أو أقل.</li>
+    </ol>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
