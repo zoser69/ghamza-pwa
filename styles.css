@@ -63,6 +63,7 @@ input {
   font-variant-numeric: tabular-nums;
 }
 
+/* App Shell */
 .app-shell {
   width: 100%;
   max-width: 520px;
@@ -74,6 +75,7 @@ input {
   flex-direction: column;
 }
 
+/* Single-Row Compact Header */
 .app-header {
   display: flex;
   align-items: center;
@@ -146,6 +148,7 @@ input {
   color: var(--accent);
 }
 
+/* Status Banner */
 .status-banner {
   margin-block-start: 12px;
   padding-block: 10px;
@@ -158,6 +161,7 @@ input {
   text-align: center;
 }
 
+/* Main Stage */
 .main-stage {
   flex: 1;
   display: flex;
@@ -188,6 +192,7 @@ input {
   font-size: 0.95rem;
 }
 
+/* Buttons */
 .btn {
   min-height: 46px;
   padding-block: 10px;
@@ -256,6 +261,7 @@ input {
   outline-offset: 2px;
 }
 
+/* Setup View */
 .add-player-form {
   display: flex;
   gap: 8px;
@@ -367,6 +373,7 @@ input {
   padding-block-start: 8px;
 }
 
+/* Reveal View (Swipe-Up / Press-and-Hold) */
 .reveal-meta {
   display: flex;
   justify-content: center;
@@ -507,6 +514,7 @@ input {
   margin-block-start: auto;
 }
 
+/* Countdown View */
 .countdown-stage {
   flex: 1;
   display: flex;
@@ -556,6 +564,7 @@ input {
   flex-wrap: wrap;
 }
 
+/* Playing View */
 .playing-status-bar {
   display: flex;
   align-items: center;
@@ -639,6 +648,7 @@ input {
   padding-block-end: 4px;
 }
 
+/* Accuse View */
 .accuse-top-bar {
   display: flex;
   align-items: center;
@@ -733,6 +743,7 @@ input {
   margin-block-start: 8px;
 }
 
+/* Accusation Outcome Overlay */
 .outcome-overlay {
   position: fixed;
   inset: 0;
@@ -804,6 +815,7 @@ input {
   font-size: 1rem;
 }
 
+/* Game Over View */
 .gameover-hero {
   text-align: center;
   padding-block: 12px 4px;
@@ -847,6 +859,7 @@ input {
   gap: 10px;
 }
 
+/* Rules Dialog */
 .rules-dialog {
   width: min(92vw, 460px);
   border: 1px solid var(--rule);
