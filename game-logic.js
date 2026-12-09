@@ -1,3 +1,7 @@
+/**
+ * منطق لعبة «غمزة» — ES Module بدون أي اعتماديات خارجية
+ */
+
 function createSnapshot(state) {
   return {
     players: state.players.map((p) => ({ ...p })),
@@ -19,6 +23,11 @@ function checkKillerWin(players, killerId) {
   return killerAlive && aliveInnocents <= 1;
 }
 
+/**
+ * إنشاء جولة جديدة من قائمة أسماء اللاعبين
+ * @param {string[]} names
+ * @param {() => number} [rng=Math.random]
+ */
 export function createGame(names, rng = Math.random) {
   if (!Array.isArray(names)) {
     throw new Error('يجب تمرير قائمة أسماء اللاعبين كمصفوفة.');
@@ -79,6 +88,9 @@ export function getKiller(state) {
   return state.players.find((p) => p.id === state.killerId);
 }
 
+/**
+ * استبعاد لاعب بالغمزة مع حفظ لقطة تراجع وفحص شرط فوز القاتل
+ */
 export function markWinkEliminated(state, playerId) {
   const target = state.players.find((p) => p.id === playerId);
   if (!target) {
@@ -132,6 +144,9 @@ export function markWinkEliminated(state, playerId) {
   };
 }
 
+/**
+ * التراجع عن آخر استبعاد
+ */
 export function undoLastElimination(state) {
   if (!state.undoStack || state.undoStack.length === 0) {
     return state;
@@ -147,6 +162,9 @@ export function undoLastElimination(state) {
   };
 }
 
+/**
+ * حسم اتهام ثنائي بين لاعبين أحياء
+ */
 export function resolveAccusation(
   state,
   { accuser1Id, accuser2Id, sameTarget, target1Id, target2Id }
